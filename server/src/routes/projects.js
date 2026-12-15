@@ -192,18 +192,14 @@ projectRouter.get('/', async (req, res) => {
   }
 
   // Dropdown data for the designer's modals (clients never see these)
-  let contractors = [];
   let inventory = [];
   if (!isClient) {
-    contractors = await query(
-      `SELECT "Account_ID", "Email" FROM useraccount ORDER BY lower("Email") ASC`,
-    );
     inventory = await query(
       `SELECT "Item_ID", "ItemName", "ItemPrice" FROM furnishinginventory ORDER BY "ItemName" ASC`,
     );
   }
 
-  res.json({ project, rooms, milestones, contractors, inventory, isClient, isProjectCreator });
+  res.json({ project, rooms, milestones, inventory, isClient, isProjectCreator });
 });
 
 // POST /api/projects/:id/proposal  { action: 'accept' | 'decline' }   (client only)
@@ -270,9 +266,20 @@ projectRouter.post('/milestones/:milestoneId/review', clientOnly, async (req, re
 // POST /api/projects/:id/rooms  { roomName, contractorId, laborCost }
 projectRouter.post('/rooms', designerOnly, async (req, res) => {
   const roomName = text(req.body.roomName);
-  const contractorId = toId(req.body.contractorId);
+  const contractorEmail = text(req.body.contractorEmail);
   const laborCost = toMoney(req.body.laborCost);
   if (!roomName) throw new HttpError(400, 'Room name is required.');
+  
+  // Contractor is optional. If an email is typed, it must belong to an existing account.
+  let contractorId = null;
+  if (contractorEmail) {
+    const contractor = await one(
+      `SELECT "Account_ID" FROM useraccount WHERE lower("Email") = lower($1) LIMIT 1`,
+      [contractorEmail],
+    );
+    if (!contractor) throw new HttpError(400, `No account found with the email ${contractorEmail}.`);
+    contractorId = contractor.Account_ID;
+  }
 
   const room = await withTransaction(async (db) => {
     const { rows } = await db.query(

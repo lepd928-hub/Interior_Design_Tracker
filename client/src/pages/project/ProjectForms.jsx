@@ -24,9 +24,9 @@ function FormButtons({ busy, onCancel, submitLabel, submitClass = 'btn-primary' 
 }
 
 // ---------------------------------------------------------------- Add Room
-export function AddRoomForm({ contractors, onCancel, onSubmit }) {
+export function AddRoomForm({ onCancel, onSubmit }) {
   const { busy, error, run } = useAsyncAction();
-  const [form, setForm] = useState({ roomName: '', contractorId: '', laborCost: '' });
+    const [form, setForm] = useState({ roomName: '', contractorEmail: '', laborCost: '' });
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
   return (
@@ -45,15 +45,14 @@ export function AddRoomForm({ contractors, onCancel, onSubmit }) {
       </div>
 
       <div className="mb-3">
-        <label className={labelClass} style={labelStyle}>Assign Contractor</label>
-        <select className="form-select form-select-sm" value={form.contractorId} onChange={update('contractorId')}>
-          <option value="">-- No Contractor Assignment --</option>
-          {contractors.map((c) => (
-            <option key={c.Account_ID} value={c.Account_ID}>
-              {c.Email}
-            </option>
-          ))}
-        </select>
+        <label className={labelClass} style={labelStyle}>Contractor Email</label>
+        <input
+          type="email"
+          className="form-control form-control-sm"
+          placeholder="Leave blank for no contractor"
+          value={form.contractorEmail}
+          onChange={update('contractorEmail')}
+        />
       </div>
 
       <div className="mb-4">

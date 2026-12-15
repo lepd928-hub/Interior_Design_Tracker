@@ -64,7 +64,7 @@ export default function ProjectPage() {
   }
   if (!data) return <p className="text-muted">Loading...</p>;
 
-  const { project, rooms, milestones, contractors, inventory, isClient, isProjectCreator } = data;
+  const { project, rooms, milestones, inventory, isClient, isProjectCreator } = data;
 
   return (
     <div className="project-page">
@@ -264,7 +264,6 @@ export default function ProjectPage() {
         <>
           <Modal open={modal?.type === 'room'} onClose={closeModal} width={420}>
             <AddRoomForm
-              contractors={contractors}
               onCancel={closeModal}
               onSubmit={async (values) => {
                 await api(`${base}/rooms`, { method: 'POST', body: values });

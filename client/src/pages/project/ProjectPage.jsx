@@ -163,7 +163,7 @@ export default function ProjectPage() {
             <span className="text-dark fw-bold">
               {project.ClientFirst || project.ClientLast
                 ? `${project.ClientFirst ?? ''} ${project.ClientLast ?? ''}`.trim()
-                : 'Unassigned'}
+                : project.ClientEmail || 'Unassigned'}
             </span>
           </div>
           <div className="col-6 col-md-3">

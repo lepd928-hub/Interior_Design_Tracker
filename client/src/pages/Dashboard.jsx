@@ -175,13 +175,9 @@ function ProposalForm({ onCancel, onSaved }) {
       {error && <div className="alert alert-danger py-2">{error}</div>}
       <form onSubmit={handleSubmit}>
         <div className="row g-2 mb-3">
-          <div className="col-6">
-            <label className="form-label small">First Name</label>
-            <input type="text" name="client_first_name" className="form-control" required />
-          </div>
-          <div className="col-6">
-            <label className="form-label small">Last Name</label>
-            <input type="text" name="client_last_name" className="form-control" required />
+          <div className="col-12">
+            <label className="form-label small">Client Email</label>
+            <input type="email" name="client_email" className="form-control" required />
           </div>
           <div className="col-12">
             <label className="form-label small">Project Location</label>

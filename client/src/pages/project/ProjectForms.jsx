@@ -50,7 +50,7 @@ export function AddRoomForm({ contractors, onCancel, onSubmit }) {
           <option value="">-- No Contractor Assignment --</option>
           {contractors.map((c) => (
             <option key={c.Account_ID} value={c.Account_ID}>
-              {c.FirstName} {c.LastName}
+              {c.Email}
             </option>
           ))}
         </select>

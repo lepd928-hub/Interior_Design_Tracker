@@ -15,14 +15,13 @@ const PRIORITIES = ['Low', 'Medium', 'High'];
 // POST /api/projects/proposals  ("Send Project Proposal" on the dashboard)
 // ---------------------------------------------------------------------
 router.post('/proposals', upload.single('proposal_file'), async (req, res) => {
-  const clientFirst = text(req.body.client_first_name);
-  const clientLast = text(req.body.client_last_name);
+  const clientEmail = text(req.body.client_email);
   const address = text(req.body.location_address);
   const startDate = req.body.start_date;
   const endDate = req.body.end_date;
   const cost = toMoney(req.body.project_cost);
 
-  if (!clientFirst || !clientLast || !address || !isDate(startDate) || !isDate(endDate) || cost === null) {
+  if (!clientEmail || !address || !isDate(startDate) || !isDate(endDate) || cost === null) {
     throw new HttpError(400, 'Please fill in every field of the proposal.');
   }
   if (!req.file) throw new HttpError(400, 'Please attach the proposal file.');
@@ -30,35 +29,34 @@ router.post('/proposals', upload.single('proposal_file'), async (req, res) => {
   const proposalFilePath = await saveProposalFile(req.file);
 
   const project = await withTransaction(async (db) => {
-    // 1) A client account with this name that already has a client record
+    // 1) A client account with this email that already has a client record
     const { rows: found } = await db.query(
       `SELECT u."Account_ID", c."Client_ID"
        FROM useraccount u
        JOIN client c ON u."Account_ID" = c."Account_ID"
-       WHERE lower(u."FirstName") = lower($1) AND lower(u."LastName") = lower($2)
+       WHERE lower(u."Email") = lower($1)
        ORDER BY c."Client_ID"
        LIMIT 1`,
-      [clientFirst, clientLast],
+      [clientEmail],
     );
     let clientId = found[0]?.Client_ID;
 
     if (!clientId) {
-      // 2) A registered account with this name but no client record yet
+      // 2) A registered account with this email but no client record yet
       const { rows: users } = await db.query(
         `SELECT "Account_ID" FROM useraccount
-         WHERE lower("FirstName") = lower($1) AND lower("LastName") = lower($2)
+         WHERE lower("Email") = lower($1)
          ORDER BY "Account_ID" LIMIT 1`,
-        [clientFirst, clientLast],
+        [clientEmail],
       );
       let clientAccountId = users[0]?.Account_ID;
 
-      // 3) Nobody with that name: create a placeholder account (same as the PHP version)
+      // 3) Nobody with that email: create a placeholder account using the email
       if (!clientAccountId) {
-        const dummyEmail = `${clientFirst}.${clientLast}@tracker-temp.com`.toLowerCase().replace(/\s+/g, '');
         const { rows: inserted } = await db.query(
-          `INSERT INTO useraccount ("FirstName", "LastName", "Email", "AccountStatus")
-           VALUES ($1, $2, $3, 'Active') RETURNING "Account_ID"`,
-          [clientFirst, clientLast, dummyEmail],
+          `INSERT INTO useraccount ("Email", "AccountStatus")
+           VALUES ($1, 'Active') RETURNING "Account_ID"`,
+          [clientEmail],
         );
         clientAccountId = inserted[0].Account_ID;
       }
@@ -138,7 +136,7 @@ projectRouter.get('/', async (req, res) => {
   const { id: projectId, isClient, isProjectCreator } = req.project;
 
   const project = await one(
-    `SELECT p.*, u."FirstName" AS "ClientFirst", u."LastName" AS "ClientLast"
+    `SELECT p.*, u."FirstName" AS "ClientFirst", u."LastName" AS "ClientLast", u."Email" AS "ClientEmail"
      FROM project p
      LEFT JOIN client c ON p."Client_ID" = c."Client_ID"
      LEFT JOIN useraccount u ON c."Account_ID" = u."Account_ID"
@@ -197,7 +195,7 @@ projectRouter.get('/', async (req, res) => {
   let inventory = [];
   if (!isClient) {
     contractors = await query(
-      `SELECT "Account_ID", "FirstName", "LastName" FROM useraccount ORDER BY "LastName" ASC, "FirstName" ASC`,
+      `SELECT "Account_ID", "Email" FROM useraccount ORDER BY lower("Email") ASC`,
     );
     inventory = await query(
       `SELECT "Item_ID", "ItemName", "ItemPrice" FROM furnishinginventory ORDER BY "ItemName" ASC`,

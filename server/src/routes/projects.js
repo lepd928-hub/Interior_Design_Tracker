@@ -24,7 +24,7 @@ router.post('/proposals', upload.single('proposal_file'), async (req, res) => {
   if (!clientEmail || !address || !isDate(startDate) || !isDate(endDate) || cost === null) {
     throw new HttpError(400, 'Please fill in every field of the proposal.');
   }
-  if (!req.file) throw new HttpError(400, 'Please attach the proposal file.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) throw new HttpError(400, 'Please enter a valid client email.');
 
   const proposalFilePath = await saveProposalFile(req.file);
 

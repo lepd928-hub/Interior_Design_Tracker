@@ -28,18 +28,29 @@ router.post('/register', async (req, res) => {
   if (confirm !== password) errors.push('Wrong password confirmation');
   if (password.length < 6) errors.push('Password must be at least 6 characters');
 
+    let existing = null;
   if (errors.length === 0) {
-    const existing = await one('SELECT "Account_ID" FROM useraccount WHERE lower("Email") = lower($1) LIMIT 1', [email]);
-    if (existing) errors.push('Email already exists');
+    existing = await one(
+      'SELECT "Account_ID", "Password" FROM useraccount WHERE lower("Email") = lower($1) LIMIT 1',
+      [email],
+    );
+    if (existing && existing.Password) errors.push('Email already exists');
   }
 
   if (errors.length > 0) return res.status(400).json({ errors });
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  await query(
-    'INSERT INTO useraccount ("FirstName", "LastName", "Email", "Password") VALUES ($1, $2, $3, $4)',
-    [firstName, lastName, email, hashedPassword],
-  );
+  if (existing) {
+    await query(
+      'UPDATE useraccount SET "FirstName" = $1, "LastName" = $2, "Password" = $3 WHERE "Account_ID" = $4',
+      [firstName, lastName, hashedPassword, existing.Account_ID],
+    );
+  } else {
+    await query(
+      'INSERT INTO useraccount ("FirstName", "LastName", "Email", "Password") VALUES ($1, $2, $3, $4)',
+      [firstName, lastName, email, hashedPassword],
+    );
+  }
 
   res.status(201).json({ ok: true });
 });

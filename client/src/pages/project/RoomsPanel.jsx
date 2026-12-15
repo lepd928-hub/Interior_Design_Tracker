@@ -64,9 +64,9 @@ export default function RoomsPanel({
             </div>
 
             <div className="text-secondary ps-3" style={{ fontSize: '0.8rem', marginTop: -5 }}>
-              {room.ContractorFirst || room.ContractorLast ? (
-                <>Contractor: {`${room.ContractorFirst ?? ''} ${room.ContractorLast ?? ''}`.trim()}</>
-              ) : (
+              {room.ContractorFirst || room.ContractorLast || room.ContractorEmail ? (
+  <>Contractor: {`${room.ContractorFirst ?? ''} ${room.ContractorLast ?? ''}`.trim() || room.ContractorEmail}</>
+) : (
                 <span className="fst-italic text-muted">No Contractor Assigned</span>
               )}
             </div>

@@ -76,6 +76,7 @@ export default function Dashboard() {
             <div className="col-lg-8">
               <div className="card p-3 shadow-sm">
                 <h5>Project Operational Pipeline</h5>
+                <div className="table-responsive">
                 <table className="table table-hover">
                   <thead>
                     <tr>
@@ -119,6 +120,7 @@ export default function Dashboard() {
                     })}
                   </tbody>
                 </table>
+                </div>
                 {projects.length > INITIAL_VISIBLE && (
                   <div className="text-center">
                     <button

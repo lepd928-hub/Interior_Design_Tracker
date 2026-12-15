@@ -25,8 +25,8 @@ router.get('/', async (req, res) => {
     query(
       `SELECT fl.*, p."LocationAddress",
               c."Account_ID" AS "ClientAccount",
-              concat(u_client."FirstName", ' ', u_client."LastName") AS "ClientName",
-              concat(u_party."FirstName", ' ', u_party."LastName") AS "PartyName"
+COALESCE(NULLIF(trim(concat(u_client."FirstName", ' ', u_client."LastName")), ''), u_client."Email") AS "ClientName",
+COALESCE(NULLIF(trim(concat(u_party."FirstName", ' ', u_party."LastName")), ''), u_party."Email") AS "PartyName"
        FROM financialledger fl
        JOIN project p ON fl."Project_ID" = p."Project_ID"
        JOIN useraccount u_party ON fl."Party_ID" = u_party."Account_ID"
